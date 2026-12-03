@@ -225,9 +225,8 @@ def createQRCodeUpload(request):
 
     if matched_lecture is None:
         if decoded_data:
-            return HttpResponse("Error: No matching lecture", status=400)
-        return HttpResponse("Error: No readable QR Code", status=400)
-    
+            return JsonResponse({"error": "Invalid QR code"}, status=400)
+        return JsonResponse({"error": "Invalid QR code"}, status=400)
     return HttpResponse("Upload successful", status=200)
 
 @csrf_exempt
