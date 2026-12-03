@@ -99,6 +99,7 @@ class Enrollment(models.Model):
 # ---------------------------------------------------------------------------
 
 def _random_qr_data(length=16):
+    """Generate a random 16 character string"""
     return ''.join(random.choices(string.ascii_letters + string.digits, k=length))
 
 
@@ -202,6 +203,7 @@ def getUploadsForCourse(course):
 
 #HW7
 def decodeQR(image):
+    """Decode QRCode images into data"""
     if not image:
         return None
     

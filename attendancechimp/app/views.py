@@ -246,6 +246,9 @@ def dumpUploads(request):
 
 CHICAGO = zoneinfo.ZoneInfo("America/Chicago")
 def getUploads(request):
+    """
+    Get all uploads and export the data as a json 
+    """
     if not request.user.is_authenticated or not is_instructor(request.user):
         return HttpResponse("Unauthorized", status=401)
 
