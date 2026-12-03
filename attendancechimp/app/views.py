@@ -16,6 +16,9 @@ import zoneinfo
 import json
 import io
 
+from django.utils.crupto import get_random_string
+
+
 from .models import (InstructorProfile, StudentProfile, Course, Enrollment,
                      Lecture, QRCodeUpload, is_instructor, is_student, 
                      getUploadsForCourse)
@@ -179,18 +182,17 @@ def createLecture(request):
         return HttpResponse("Unauthorized", status=401)
 
     course_name = request.POST.get('choice', '')
-    qrdata = request.POST.get('qrdata', '')
+    qrdata = request.POST.get('qrdata', '').strip()
 
     try:
         course = Course.objects.get(name=course_name)
     except Course.DoesNotExist:
         return HttpResponse("Error: course not found", status=400)
 
-    kwargs = {'course': course}
-    if qrdata:
-        kwargs['qr_code_data'] = qrdata
+    if not qrdata:
+       qrdata = get_random_string(16)
 
-    lecture = Lecture.objects.create(**kwargs)
+    lecture = Lecture.objects.create(course=course, qr_code_data=qrdata)
     return HttpResponse(f"Lecture created for {course.name}", status=200)
 
 

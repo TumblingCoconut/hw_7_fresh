@@ -25,6 +25,10 @@ import zoneinfo
 from datetime import datetime
 
 from django.utils import timezone
+
+from PIL import Image, UnidentifiedImageError
+from pyzbar.pyzbar import decode
+
 logger = logging.getLogger(__name__)
 
 
@@ -143,6 +147,8 @@ def is_student(user):
     """Return True if the user has a StudentProfile."""
     return hasattr(user, 'student_profile')
 
+
+
 # HW6
 CHICAGO = zoneinfo.ZoneInfo("America/Chicago")
 
@@ -193,3 +199,21 @@ def getUploadsForCourse(course):
             valid.append(upload)
 
     return valid
+
+#HW7
+def decodeQR(image):
+    if not image:
+        return None
+    
+    try:
+        with Image.open(image) as img:
+            img.verify()
+
+        with Image.open(image) as img:
+            img.load()
+
+    except(UnidentifiedImageError, OSError, SyntaxError):
+        return None
+
+    decoded_img = decode(img).decode("utf-8")
+    return decoded_img
