@@ -16,7 +16,7 @@ import zoneinfo
 import json
 import io
 
-from django.utils.crupto import get_random_string
+from django.utils.crypto import get_random_string
 
 
 from .models import (InstructorProfile, StudentProfile, Course, Enrollment,
