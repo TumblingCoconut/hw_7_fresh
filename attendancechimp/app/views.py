@@ -21,7 +21,7 @@ from django.utils.crypto import get_random_string
 
 from .models import (InstructorProfile, StudentProfile, Course, Enrollment,
                      Lecture, QRCodeUpload, is_instructor, is_student, 
-                     getUploadsForCourse)
+                     getUploadsForCourse, decodeQR)
 
 CDT = zoneinfo.ZoneInfo("America/Chicago")
 
@@ -209,20 +209,29 @@ def createQRCodeUpload(request):
     if not image_file:
         return HttpResponse("Error: no image uploaded", status=400)
 
-    decoded_data = ''
+    decoded_data = decodeQR(image_file) or ''
     
     #######
     # Here we will eventually decode the QR code, compare to 
     # the lecture code, and reject if they don't match. 
     #######
+    matched_lecture = None
+    if decoded_data:
+        matched_lecture = Lecture.objects.filter(qr_code_data=decoded_data).first()
     
     QRCodeUpload.objects.create(
         student=request.user,
         decoded_data=decoded_data,
         is_valid=True,
-        # lecture=matched_lecture, # In HW7 we will have a value for this. 
+        lecture=matched_lecture, # In HW7 we will have a value for this. 
                                                     # In the mean time it will be NULL by default. 
   )
+
+    if matched_lecture is None:
+        if decoded_data:
+            return HttpResponse("Error: No matching lecture", status=400)
+        return HttpResponse("Error: No readable QR Code", status=400)
+    
     return HttpResponse("Upload successful", status=200)
 
 @csrf_exempt
