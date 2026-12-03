@@ -211,16 +211,9 @@ def createQRCodeUpload(request):
 
     decoded_data = decodeQR(image_file) or ''
     
-    #######
-    # Here we will eventually decode the QR code, compare to 
-    # the lecture code, and reject if they don't match. 
-    #######
     matched_lecture = None
     if decoded_data:
         matched_lecture = Lecture.objects.filter(qr_code_data=decoded_data).first()
-    else:
-        matched_lecture = None
-
     
     QRCodeUpload.objects.create(
         student=request.user,
