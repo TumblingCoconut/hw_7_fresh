@@ -216,5 +216,8 @@ def decodeQR(image):
     except(UnidentifiedImageError):
         return None
 
+    if not results:
+        return None
+
     
     return results[0].data.decode("utf-8")
