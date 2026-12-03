@@ -211,9 +211,10 @@ def decodeQR(image):
 
         with Image.open(image) as img:
             img.load()
+            results = decode(img)
 
-    except(UnidentifiedImageError, OSError, SyntaxError):
+    except(UnidentifiedImageError):
         return None
 
-    decoded_img = decode(img).decode("utf-8")
-    return decoded_img
+    
+    return results[0].data.decode("utf-8")
